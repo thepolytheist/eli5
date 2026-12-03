@@ -61,15 +61,23 @@ if you are running unattended, go ahead.
 
 For each target folder, look for an existing `ELI5.md`:
 
+- **Uncommitted source changes:** if `git status --porcelain -- <folder>` lists anything
+  other than ELI5.md files, skip the folder and list it in the report as "commit first".
+  The marker records `HEAD`, so a guide must describe committed code; otherwise a later
+  `refresh` can't tell when the guide is wrong.
 - **No file:** write a new one (except in `refresh` mode, below).
 - **No file, in `refresh` mode:** skip it. Refresh never adds new files.
 - **File whose first line is the eli5 marker:** it's ours, so it may be rewritten. Outside
-  `refresh` mode, always rewrite it. In `refresh` mode, rewrite it only if
-  `git diff --name-only <commit> HEAD -- <folder> ':(exclude,glob)**/ELI5.md'` lists
-  changes, if that commit no longer exists (history was rewritten), or if it links to a
-  child ELI5.md that no longer exists. The diff compares commits only and leaves out ELI5.md
-  files, so neither committing a guide nor leaving edits uncommitted makes it look stale
-  on every run. Otherwise leave it as is and report it as unchanged.
+  `refresh` mode, always rewrite it. `refresh` needs git; outside a repository, say it isn't
+  supported and stop. In `refresh` mode, rewrite it only if one of these holds, and otherwise
+  leave it as is and report it as unchanged:
+  - `git diff --name-only <commit> HEAD -- <folder> ':(exclude,glob)**/ELI5.md'` lists
+    changes. The diff compares commits and leaves out ELI5.md files, so committing a guide
+    doesn't make it look stale.
+  - The marker's commit no longer exists (history was rewritten).
+  - It links to a child ELI5.md that no longer exists.
+  - A generated ELI5.md exists in a folder below it, with no ELI5.md in between, and it
+    doesn't link to it.
 - **File without the marker:** a human wrote it. **Never overwrite or append to it**, even to
   add a per-file section for a file in that folder. Skip the whole folder and list it in the
   report.
@@ -86,9 +94,6 @@ The essentials:
 - The first line is exactly `<!-- eli5:generated commit=<sha> -->`, where `<sha>` is the
   output of `git rev-parse --short HEAD` (7–40 lowercase hex characters). Outside git, use
   `0000000`.
-- The marker records `HEAD`, so a guide should describe committed code. If
-  `git status --porcelain -- <folder>` shows uncommitted source changes in a target, say so
-  in the report: that guide will be refreshed once those changes are committed.
 - Open with one sentence saying what this is, in words a new teammate would use.
 - **Where it fits** comes before **What's inside**: who uses this, what it relies on, and links
   to neighboring ELI5.md files.
@@ -120,12 +125,11 @@ every result yourself and fix cross-links and contradictions between them.
 ### 7. Verify and report
 
 - Every relative link in every ELI5.md you wrote resolves. In `refresh` mode, also check
-  the generated ELI5s you left unchanged, and rewrite any whose links now point at a missing
-  file. If this skill's repository is
-  available, `bash scripts/check.sh --eli5-only <repo>` checks links and markers for you.
+  the generated ELI5s you left unchanged, and rewrite any whose links point at a missing
+  file or that lack a link down to a child ELI5.md. If this skill's repository is available, `bash scripts/check.sh --eli5-only <repo>` checks links and markers for you.
 - Every file starts with the marker and stays under about 120 lines.
 - Parent and child ELI5s link to each other where both exist.
 
-Finish with a short table: path, action (written / updated / skipped-human / unchanged), and
+Finish with a short table: path, action (written / updated / skipped-human / skipped-uncommitted / unchanged), and
 one line on why it was chosen. Mention any area you thought was complex but left out because
 of the budget.
