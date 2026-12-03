@@ -59,7 +59,8 @@ What it does:
    inside its folder's ELI5.md.
 5. Checks its links and reports what it wrote and skipped.
 
-Folders with uncommitted source changes are skipped and listed, so commit first, then run.
+The skill asks you to commit or stash other changes before it writes anything, since each
+guide records the commit it describes.
 Generated files start with `<!-- eli5:generated commit=<sha> -->`. The skill uses that marker
 to find stale files on `refresh`, and it **never overwrites an ELI5.md without it**, so
 human-written ones are safe.

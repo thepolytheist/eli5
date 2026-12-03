@@ -59,21 +59,25 @@ if you are running unattended, go ahead.
 
 ### 4. Check what already exists
 
-For each target folder, look for an existing `ELI5.md`:
+First, inside a git repository, run `git status --porcelain` and ignore ELI5.md files. If
+anything else is uncommitted, stop before writing and ask the user to commit or stash it.
+The marker records `HEAD`, and a guide also describes its callers in other folders, so the
+whole tree must match that commit; otherwise a later `refresh` can't tell when a guide is
+wrong. If running unattended, report this and write nothing.
 
-- **Uncommitted source changes:** if `git status --porcelain -- <folder>` lists anything
-  other than ELI5.md files, skip the folder and list it in the report as "commit first".
-  The marker records `HEAD`, so a guide must describe committed code; otherwise a later
-  `refresh` can't tell when the guide is wrong.
+Then, for each target folder, look for an existing `ELI5.md`:
+
 - **No file:** write a new one (except in `refresh` mode, below).
 - **No file, in `refresh` mode:** skip it. Refresh never adds new files.
 - **File whose first line is the eli5 marker:** it's ours, so it may be rewritten. Outside
   `refresh` mode, always rewrite it. `refresh` needs git; outside a repository, say it isn't
   supported and stop. In `refresh` mode, rewrite it only if one of these holds, and otherwise
   leave it as is and report it as unchanged:
-  - `git diff --name-only <commit> HEAD -- <folder> ':(exclude,glob)**/ELI5.md'` lists
-    changes. The diff compares commits and leaves out ELI5.md files, so committing a guide
-    doesn't make it look stale.
+  - `git diff --name-only <commit> HEAD -- <folder> <related paths> ':(exclude,glob)**/ELI5.md'`
+    lists changes. `<related paths>` are the files and folders outside `<folder>` that the
+    guide names in **Where it fits** (its callers and dependencies), so a change in a
+    consumer is noticed too. The diff compares commits and leaves out ELI5.md files, so
+    committing a guide doesn't make it look stale.
   - The marker's commit no longer exists (history was rewritten).
   - It links to a child ELI5.md that no longer exists.
   - A generated ELI5.md exists in a folder below it, with no ELI5.md in between, and it
@@ -130,6 +134,6 @@ every result yourself and fix cross-links and contradictions between them.
 - Every file starts with the marker and stays under about 120 lines.
 - Parent and child ELI5s link to each other where both exist.
 
-Finish with a short table: path, action (written / updated / skipped-human / skipped-uncommitted / unchanged), and
+Finish with a short table: path, action (written / updated / skipped-human / unchanged), and
 one line on why it was chosen. Mention any area you thought was complex but left out because
 of the budget.
