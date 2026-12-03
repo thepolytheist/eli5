@@ -59,11 +59,13 @@ if you are running unattended, go ahead.
 
 ### 4. Check what already exists
 
-First, inside a git repository, run `git status --porcelain` and ignore ELI5.md files. If
-anything else is uncommitted, stop before writing and ask the user to commit or stash it.
-The marker records `HEAD`, and a guide also describes its callers in other folders, so the
-whole tree must match that commit; otherwise a later `refresh` can't tell when a guide is
-wrong. If running unattended, report this and write nothing.
+First, inside a git repository, run `git status --porcelain` before writing anything. If
+anything is uncommitted, stop and ask the user to commit or stash it. That includes edits
+to existing ELI5.md files, which a rewrite would lose. The marker records `HEAD`, and a guide
+also describes its callers in other folders, so the whole tree must match that commit;
+otherwise a later `refresh` can't tell when a guide is wrong. Files this run writes come
+after the check, so they never block it. If running unattended, report this and write
+nothing.
 
 Then, for each target folder, look for an existing `ELI5.md`:
 
