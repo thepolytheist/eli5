@@ -1,0 +1,9 @@
+{
+  "name": "eli5",
+  "version": "0.1.0",
+  "description": "Walks a codebase, ranks its most complex parts, and leaves plain-language ELI5.md guides explaining how each fits into the whole.",
+  "author": { "name": "M Emery" },
+  "repository": "https://github.com/thepolytheist/eli5",
+  "license": "0BSD",
+  "keywords": ["documentation", "onboarding", "codebase", "summaries"]
+}

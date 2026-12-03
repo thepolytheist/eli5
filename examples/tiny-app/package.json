@@ -1,0 +1,6 @@
+{
+  "name": "tiny-app",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js"
+}

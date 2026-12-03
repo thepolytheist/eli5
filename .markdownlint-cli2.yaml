@@ -1,0 +1,11 @@
+config:
+  default: true
+  MD013: false # line length
+  MD033: false # inline HTML allowed (HTML comments and markers)
+  MD041: false # ELI5 files start with an HTML comment marker
+  MD024:
+    siblings_only: true
+
+ignores:
+  - "node_modules/**"
+  - ".eli5-tmp/**"

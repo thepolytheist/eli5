@@ -1,0 +1,12 @@
+{
+  "name": "eli5",
+  "owner": { "name": "M Emery" },
+  "plugins": [
+    {
+      "name": "eli5",
+      "source": "./",
+      "description": "Leave plain-language ELI5.md guides throughout a codebase.",
+      "version": "0.1.0"
+    }
+  ]
+}
