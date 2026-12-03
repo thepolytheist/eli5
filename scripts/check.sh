@@ -47,9 +47,20 @@ has_frontmatter() {
   awk 'NR==1{sub(/\r$/,""); if($0!="---") exit 1; next} /^---[[:space:]]*\r?$/{ok=1; exit} END{exit ok?0:1}' "$1"
 }
 
+# link_dest: turn "](dest "title")" match lines into bare destinations. An angle-bracket
+# destination (<My Folder/x.md>) keeps its spaces; otherwise the title after whitespace is dropped.
+link_dest() {
+  awk '{
+    sub(/^\]\(/, ""); sub(/\)$/, "")
+    if (substr($0, 1, 1) == "<") { sub(/^</, ""); sub(/>.*$/, "") }
+    else { sub(/[[:space:]].*$/, "") }
+    print
+  }'
+}
+
 # link_targets FILE -> one markdown link target per line (title and whitespace removed)
 link_targets() {
-  { grep -oE '\]\([^)]+\)' "$1" || true; } | sed -E 's/^\]\(//; s/\)$//; s/^<//; s/>$//; s/[[:space:]].*$//'
+  { grep -oE '\]\([^)]+\)' "$1" || true; } | link_dest
 }
 
 # eli5_link_targets FILE -> like link_targets, but ignores fenced code blocks
@@ -59,7 +70,7 @@ eli5_link_targets() {
     /^[[:space:]]*(```|~~~)/ { infence = !infence; next }
     infence { next }
     { gsub(/`[^`]*`/, ""); print }
-  ' "$1" | { grep -oE '\]\([^)]+\)' || true; } | sed -E 's/^\]\(//; s/\)$//; s/^<//; s/>$//; s/[[:space:]].*$//'
+  ' "$1" | { grep -oE '\]\([^)]+\)' || true; } | link_dest
 }
 
 check_manifests() {

@@ -65,9 +65,10 @@ For each target folder, look for an existing `ELI5.md`:
 - **No file, in `refresh` mode:** skip it. Refresh never adds new files.
 - **File whose first line is the eli5 marker:** it's ours, so it may be rewritten. Outside
   `refresh` mode, always rewrite it. In `refresh` mode, rewrite it only if
-  `git diff --name-only <commit> -- <folder>` lists changes (this includes uncommitted
-  work), or if that commit no longer exists (history was rewritten). Otherwise leave it as
-  is and report it as unchanged.
+  `git diff --name-only <commit> -- <folder> ':(exclude,glob)**/ELI5.md'` lists changes, or
+  if that commit no longer exists (history was rewritten). The diff includes uncommitted
+  work and leaves out ELI5.md files, so committing a guide doesn't make it look stale.
+  Otherwise leave it as is and report it as unchanged.
 - **File without the marker:** a human wrote it. **Never overwrite or append to it**, even to
   add a per-file section for a file in that folder. Skip the whole folder and list it in the
   report.

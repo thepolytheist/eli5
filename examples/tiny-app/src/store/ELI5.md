@@ -22,8 +22,9 @@ backends: one in memory, one in a SQLite file.
 
 `sqlite.js` connects the app's view of links to a SQL database.
 
-**App side:** three async functions taking and returning plain strings. The route never sees
-SQL, rows or errors from the database.
+**App side:** three async functions. `get` resolves to the URL, or `undefined` for an unknown
+code; `put` and `hit` resolve to nothing. The route never sees SQL or rows, but database
+errors are not caught here: they reject the call and reach the route.
 
 **Database side:** one `links` table with `code` as the primary key, the `url`, and a `hits`
 counter. The table is created on first start if missing.

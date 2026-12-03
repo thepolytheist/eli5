@@ -33,6 +33,7 @@ it. Copy it into your agent's skills directory; for Claude Code that is `~/.clau
 
 ```bash
 git clone https://github.com/thepolytheist/eli5.git
+mkdir -p ~/.claude/skills
 cp -r eli5/skills/eli5 ~/.claude/skills/eli5
 ```
 
