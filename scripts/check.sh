@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Validate the eli5 skill repo.
 #   scripts/check.sh [ROOT]            run all checks (ROOT defaults to repo root)
-#   scripts/check.sh --eli5-only <dir> lint only <dir>/**/ELI5.md
+#   scripts/check.sh --eli5-only <dir> lint only <dir>/**/ELI5.md and <dir>'s upkeep block
 # Requires: jq, awk, grep, sed, find (bash 3.2+ compatible).
 set -euo pipefail
 
 ERRORS=0
 ELI5_ONLY=0
+GENERATED=0
 
 fail() { # file reason
   printf 'FAIL: %s: %s\n' "$1" "$2"
@@ -214,6 +215,7 @@ check_eli5_file() {
   first=$(head -n 1 "$f" | tr -d '\r')
   case "$first" in
     '<!-- eli5:generated'*)
+      GENERATED=$((GENERATED + 1))
       if ! grep -Eq '^<!-- eli5:generated commit=[0-9a-f]{7,40} -->$' <<<"$first"; then
         fail "$f" "first line must be '<!-- eli5:generated commit=<7-40 hex> -->' (got: $first)"
       fi
@@ -257,12 +259,47 @@ $(find "$base" -mindepth 1 \( -name .git -o -name node_modules -o -name vendor -
 EOT
 }
 
+# check_upkeep DIR REQUIRED: DIR/AGENTS.md or DIR/CLAUDE.md holds exactly one
+# <!-- eli5:begin --> ... <!-- eli5:end --> block. REQUIRED=1 makes a missing block a FAIL;
+# otherwise it is only noted (repos generated before the block existed).
+check_upkeep() {
+  local dir=$1 required=$2 f state found=0 seen=0 where=""
+  for f in "$dir/AGENTS.md" "$dir/CLAUDE.md"; do
+    [ -f "$f" ] || continue
+    # prints: ok N (N complete blocks) or bad <reason>
+    state=$(awk '
+      { sub(/\r$/, "") }
+      $0 == "<!-- eli5:begin -->" { if (open) { print "bad nested begin"; exit } open = 1; next }
+      $0 == "<!-- eli5:end -->"   { if (!open) { print "bad end without begin"; exit } open = 0; n++; next }
+      END { if (open) print "bad begin without end"; else print "ok " n + 0 }
+    ' "$f" | head -1)
+    case "$state" in
+      "ok 0") ;;
+      "ok 1") found=$((found + 1)); where="$where $f" ;;
+      ok*) seen=1; fail "$f" "more than one eli5 upkeep block" ;;
+      bad*) seen=1; fail "$f" "malformed eli5 upkeep block: ${state#bad }" ;;
+    esac
+  done
+  if [ "$found" -gt 1 ]; then
+    fail "$dir" "eli5 upkeep block appears in more than one file:$where"
+  elif [ "$found" -eq 0 ] && [ "$seen" -eq 0 ]; then
+    if [ "$required" = 1 ]; then
+      fail "$dir" "no eli5 upkeep block in AGENTS.md or CLAUDE.md"
+    else
+      printf 'NOTE: %s: no eli5 upkeep block in AGENTS.md or CLAUDE.md\n' "$dir"
+    fi
+  fi
+}
+
 main() {
-  local root
+  local root d
   if [ "${1:-}" = "--eli5-only" ]; then
     [ $# -eq 2 ] || { echo "usage: $0 --eli5-only <dir>" >&2; exit 2; }
     ELI5_ONLY=1
     check_eli5_tree "$2"
+    if [ "$GENERATED" -gt 0 ]; then
+      check_upkeep "$2" 0
+    fi
   else
     if [ -n "${1:-}" ]; then
       root=$1
@@ -271,7 +308,12 @@ main() {
     fi
     check_manifests "$root"
     check_skills "$root"
-    [ -d "$root/examples" ] && check_eli5_tree "$root/examples"
+    if [ -d "$root/examples" ]; then
+      check_eli5_tree "$root/examples"
+      for d in "$root"/examples/*/; do
+        [ -d "$d" ] && check_upkeep "${d%/}" 1
+      done
+    fi
   fi
   if [ "$ERRORS" -gt 0 ]; then
     printf '%s error(s)\n' "$ERRORS" >&2

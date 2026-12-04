@@ -57,7 +57,11 @@ What it does:
    them, churn, state and timing, and whether they bridge two systems.
 4. Writes one `ELI5.md` per chosen folder. A particularly complex file gets its own section
    inside its folder's ELI5.md.
-5. Checks its links and reports what it wrote and skipped.
+5. Adds a short "ELI5 guides" block to the repo's `AGENTS.md` (or `CLAUDE.md`), telling
+   future agents to run `refresh` after changing code a guide describes. The block sits
+   between `<!-- eli5:begin -->` and `<!-- eli5:end -->` markers, so re-runs replace it
+   rather than duplicate it. With you present, the skill asks first.
+6. Checks its links and reports what it wrote and skipped.
 
 The skill asks you to commit or stash any changes before it writes anything, since each
 guide records the commit it describes.
@@ -73,7 +77,7 @@ The repo is markdown and JSON with no build step. The layout:
 skills/eli5/SKILL.md        the skill's workflow
 skills/eli5/references/     ranking rules, ELI5.md template, style guide
 .claude-plugin/             plugin and marketplace manifests
-examples/tiny-app/          sample project with golden ELI5.md output
+examples/tiny-app/          sample project with golden ELI5.md output and upkeep block
 scripts/check.sh            structural checks (needs bash and jq)
 ```
 

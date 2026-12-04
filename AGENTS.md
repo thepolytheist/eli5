@@ -9,9 +9,11 @@ the whole. There is no application code and no build step: the product is markdo
 - `skills/eli5/SKILL.md`: the workflow the agent follows. Its frontmatter `description`
   decides when the skill triggers, so keep it specific and under 1024 characters.
 - `skills/eli5/references/`: `ranking.md` (choosing targets), `template.md` (ELI5.md
-  skeleton), `style.md` (voice and depth). SKILL.md links each one.
+  skeleton), `style.md` (voice and depth), `upkeep.md` (the block left in a repo's agent
+  instructions). SKILL.md links each one.
 - `.claude-plugin/plugin.json` and `marketplace.json`: plugin metadata. Versions must match.
-- `examples/tiny-app/`: a toy project plus the ELI5.md files the skill should produce for it.
+- `examples/tiny-app/`: a toy project plus the ELI5.md files and `AGENTS.md` upkeep block the
+  skill should produce for it.
 - `scripts/check.sh`: structural checks run in CI.
 
 ## Commands
@@ -32,7 +34,10 @@ Run both checks before every commit; CI runs them plus `shellcheck scripts/*.sh`
   format, section names, placement or length limits.
 - If you change what an ELI5.md should look like, update `examples/tiny-app/` to match. The
   examples are the spec readers check against.
-- The marker line `<!-- eli5:generated commit=<sha> -->` is a contract with `check.sh` and
+- If you change the upkeep block in `references/upkeep.md`, copy it to
+  `examples/tiny-app/AGENTS.md` too.
+- The marker line `<!-- eli5:generated commit=<sha> -->` and the `<!-- eli5:begin -->` /
+  `<!-- eli5:end -->` block markers are a contract with `check.sh` and
   with existing users' repos. Don't change its format without a migration note.
 - Bump `version` in both manifests and add a CHANGELOG entry for user-visible changes.
 - Keep instructions tool-agnostic where possible (plain shell and git), so the skill works
