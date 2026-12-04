@@ -119,7 +119,8 @@ The essentials:
   (move them to a child folder's ELI5.md if one is warranted), then Gotchas. Keep "Where it
   fits" and Bridges whole.
 
-Write nothing except `ELI5.md` files. Don't edit source, READMEs or config.
+Write nothing except `ELI5.md` files and the upkeep block in step 7. Don't edit source,
+READMEs or config.
 
 ### 6. Scale out on large repositories
 
@@ -128,14 +129,25 @@ work by top-level subsystem. Give each subagent your system sketch from step 2, 
 list, the template and style guide, and the rule about human-written files. Afterwards, read
 every result yourself and fix cross-links and contradictions between them.
 
-### 7. Verify and report
+### 7. Leave upkeep instructions
+
+Guides go stale when later work changes the code, and agents doing that work won't know the
+guides exist unless the repo tells them. Add or update the eli5 upkeep block in the repo's
+agent instructions file, following [upkeep](references/upkeep.md): it says which file gets
+it, how to place it between its `<!-- eli5:begin -->` and `<!-- eli5:end -->` markers
+without touching anything else, and when to ask first. Do this in `refresh` mode too, so
+older repos pick it up.
+
+### 8. Verify and report
 
 - Every relative link in every ELI5.md you wrote resolves. In `refresh` mode, also check
   the generated ELI5s you left unchanged, and rewrite any whose links point at a missing
-  file or that lack a link down to a child ELI5.md. If this skill's repository is available, `bash scripts/check.sh --eli5-only <repo>` checks links and markers for you.
+  file or that lack a link down to a child ELI5.md. If this skill's repository is available,
+  `bash scripts/check.sh --eli5-only <repo>` checks links, markers and the upkeep block.
 - Every file starts with the marker and stays under about 120 lines.
+- The agent instructions file has exactly one eli5 upkeep block, unless the user declined it.
 - Parent and child ELI5s link to each other where both exist.
 
 Finish with a short table: path, action (written / updated / skipped-human / unchanged), and
-one line on why it was chosen. Mention any area you thought was complex but left out because
+one line on why it was chosen. Add a line for the upkeep block (added / updated / declined). Mention any area you thought was complex but left out because
 of the budget.

@@ -6,7 +6,7 @@
       "name": "eli5",
       "source": "./",
       "description": "Leave plain-language ELI5.md guides throughout a codebase.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }
