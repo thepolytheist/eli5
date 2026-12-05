@@ -26,11 +26,15 @@ left alone. Mention in the report that they exist and don't carry the block.
   block, then wait for a clear yes.
 - The `upkeep` argument counts as consent given in advance: write the block without asking.
 - If you can't get an answer (a headless or scripted run), don't write it. In the report,
-  say the block was not added and name the file it would go in. Tell them how to add it
-  later, using `/eli5:eli5` in place of `/eli5` if the skill is installed as a plugin:
+  say the block was not added, name the file it would go in, and include the block itself so
+  they can paste it in by hand. That is the only way to add just the block. Rerunning the
+  skill runs every step again, so also mention that, using `/eli5:eli5` in place of `/eli5`
+  if the skill is installed as a plugin:
   - In a git repository: commit or stash this run's guides first (the skill won't run with
-    uncommitted changes), then run `/eli5 refresh upkeep`.
-  - Outside git, where `refresh` isn't available: run `/eli5 upkeep`.
+    uncommitted changes), then `/eli5 refresh upkeep` adds the block and may also update
+    guides that went stale since.
+  - Outside git, where `refresh` isn't available: `/eli5 upkeep` adds the block but
+    rewrites the guides too.
 - If the user says no, skip it and report it as declined. Don't raise it again in the same
   run.
 
