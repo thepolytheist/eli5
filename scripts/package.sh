@@ -59,23 +59,29 @@ notes=$(awk -v h="## [$version]" '
 ' <<<"$(show CHANGELOG.md)")
 [ -n "$notes" ] || die "CHANGELOG.md has no entry for $version"
 
-# Entries as "<mode> <type> <object>\t<path>"; only regular files (100644/100755) ship.
-tree=$(git -C "$root" ls-tree -r "$rev" -- skills/eli5)
-[ -n "$tree" ] || die "no committed files under skills/eli5"
-if grep -Ev '^100(644|755) blob ' <<<"$tree" >/dev/null; then
-  die "skills/eli5 has a symlink or submodule; only regular files can be packaged"
-fi
-files=$(cut -f2- <<<"$tree")
-grep -Fxq skills/eli5/SKILL.md <<<"$files" || die "skills/eli5/SKILL.md is not committed"
-
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/eli5"
-while IFS= read -r f; do
+
+# Records are "<mode> <type> <object>\t<path>", read NUL-delimited (-z) so paths arrive
+# raw, never quoted. Only regular files (100644/100755) ship.
+count=0
+have_skill=0
+while IFS= read -r -d '' rec; do
+  meta=${rec%%$'\t'*}
+  f=${rec#*$'\t'}
+  case "$meta" in
+    "100644 blob "*|"100755 blob "*) ;;
+    *) die "$f is a symlink or submodule; only regular files can be packaged" ;;
+  esac
+  [ "$f" = skills/eli5/SKILL.md ] && have_skill=1
   rel=${f#skills/eli5/}
   mkdir -p "$stage/eli5/$(dirname "$rel")"
   show "$f" >"$stage/eli5/$rel"
-done <<<"$files"
+  count=$((count + 1))
+done < <(git -C "$root" ls-tree -r -z "$rev" -- skills/eli5)
+[ "$count" -gt 0 ] || die "no committed files under skills/eli5"
+[ "$have_skill" = 1 ] || die "skills/eli5/SKILL.md is not committed"
 show LICENSE >"$stage/eli5/LICENSE"
 
 # Fixed modes and timestamps so the same commit always gives the same zip.
