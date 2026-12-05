@@ -15,6 +15,9 @@ the whole. There is no application code and no build step: the product is markdo
 - `examples/tiny-app/`: a toy project plus the ELI5.md files and `AGENTS.md` upkeep block the
   skill should produce for it.
 - `scripts/check.sh`: structural checks run in CI.
+- `scripts/package.sh`: builds `dist/eli5-<version>.zip`, the release package.
+  `scripts/bump-version.sh X.Y.Z` starts a release; a pushed `vX.Y.Z` tag on `main` runs
+  `.github/workflows/release.yml`, which publishes the GitHub release.
 
 ## Commands
 
@@ -23,6 +26,8 @@ bash scripts/check.sh                 # manifests, SKILL.md frontmatter, links, 
 npx markdownlint-cli2 "**/*.md"       # markdown style
 bash scripts/check.sh --eli5-only DIR # lint ELI5 output in another repo
 claude --plugin-dir .                 # load this checkout as a plugin to try it
+bash scripts/package.sh               # build the release zip into dist/
+bash scripts/bump-version.sh X.Y.Z    # set the version in both manifests, date the changelog
 ```
 
 Run both checks before every commit; CI runs them plus `shellcheck scripts/*.sh`.
@@ -39,6 +44,10 @@ Run both checks before every commit; CI runs them plus `shellcheck scripts/*.sh`
 - The marker line `<!-- eli5:generated commit=<sha> -->` and the `<!-- eli5:begin -->` /
   `<!-- eli5:end -->` block markers are a contract with `check.sh` and
   with existing users' repos. Don't change its format without a migration note.
-- Bump `version` in both manifests and add a CHANGELOG entry for user-visible changes.
+- Add a CHANGELOG entry under `## [Unreleased]` for user-visible changes. To release, run
+  `scripts/bump-version.sh` rather than editing versions by hand; `check.sh` fails if the
+  manifests' version has no CHANGELOG section.
+- Everything tracked under `skills/eli5/` ships in the release zip, so keep only skill files
+  there.
 - Keep instructions tool-agnostic where possible (plain shell and git), so the skill works
   in agents other than Claude Code.

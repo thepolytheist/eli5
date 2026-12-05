@@ -1,5 +1,6 @@
 ---
 name: eli5
+license: 0BSD
 description: Walks a codebase, finds its most complex files and folders, and leaves plain-language ELI5.md guides next to them explaining how each piece fits into the project as a whole. Use when asked to explain, document, or onboard someone onto a repository, to "leave ELI5s", to make agent-written code understandable to humans, or to refresh existing ELI5.md files after changes.
 ---
 

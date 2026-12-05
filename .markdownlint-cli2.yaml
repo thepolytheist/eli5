@@ -9,3 +9,4 @@ config:
 ignores:
   - "node_modules/**"
   - ".eli5-tmp/**"
+  - "dist/**"
