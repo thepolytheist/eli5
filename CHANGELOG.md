@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-04
+
+### Changed
+
+- The upkeep block now always requires consent. The skill asks before touching
+  `AGENTS.md` or `CLAUDE.md`, the new `upkeep` argument gives consent in advance, and runs
+  that can't ask (headless or scripted) leave the files alone and report it.
+- `marketplace.json` has a description (clears a `claude plugin validate` warning).
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

@@ -21,9 +21,15 @@ left alone. Mention in the report that they exist and don't carry the block.
   place, so there is only ever one.
 - Otherwise append it to the end of the file, after one blank line.
 - Change nothing outside the markers.
-- If a user is present, show the block and the target file and ask before writing. If they
-  decline, skip it and say so in the report. If running unattended, write it and say so in
-  the report.
+- **Always get the user's consent first.** Agent instruction files belong to the team, and
+  many people don't want them changed without being asked. Show the target file and the
+  block, then wait for a clear yes.
+- The `upkeep` argument counts as consent given in advance: write the block without asking.
+- If you can't get an answer (a headless or scripted run), don't write it. In the report,
+  say the block was not added, name the file it would go in, and say that running the skill
+  with `upkeep` adds it.
+- If the user says no, skip it and report it as declined. Don't raise it again in the same
+  run.
 
 ## The block
 

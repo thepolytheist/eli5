@@ -18,6 +18,8 @@ See [`examples/tiny-app/`](examples/tiny-app/ELI5.md) for what the output looks 
 
 ### As a Claude Code plugin
 
+Tested with Claude Code 2.1.335.
+
 ```bash
 claude plugin marketplace add thepolytheist/eli5
 claude plugin install eli5@eli5
@@ -47,6 +49,7 @@ command is namespaced as `/eli5:eli5`; copied in as a plain skill, it is `/eli5`
 /eli5 src/billing           # only one area
 /eli5 max=10                # cap how many ELI5.md files are written
 /eli5 refresh               # update only ELI5s whose code changed since they were written
+/eli5 upkeep                # add the AGENTS.md upkeep block without asking
 ```
 
 What it does:
@@ -60,7 +63,9 @@ What it does:
 5. Adds a short "ELI5 guides" block to the repo's `AGENTS.md` (or `CLAUDE.md`), telling
    future agents to run `refresh` after changing code a guide describes. The block sits
    between `<!-- eli5:begin -->` and `<!-- eli5:end -->` markers, so re-runs replace it
-   rather than duplicate it. With you present, the skill asks first.
+   rather than duplicate it. **It never touches those files without your OK:** it asks
+   first, or you can pass `upkeep` to agree in advance. Headless runs that can't ask leave
+   the files alone and say so.
 6. Checks its links and reports what it wrote and skipped.
 
 The skill asks you to commit or stash any changes before it writes anything, since each
