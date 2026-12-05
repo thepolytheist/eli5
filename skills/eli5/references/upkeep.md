@@ -27,7 +27,9 @@ left alone. Mention in the report that they exist and don't carry the block.
 - The `upkeep` argument counts as consent given in advance: write the block without asking.
 - If you can't get an answer (a headless or scripted run), don't write it. In the report,
   say the block was not added, name the file it would go in, and include the block itself so
-  they can paste it in by hand. That is the only way to add just the block. Rerunning the
+  they can paste it in by hand. Say whether to append it to the end of the file or to
+  replace the existing `<!-- eli5:begin -->` … `<!-- eli5:end -->` block, so pasting never
+  leaves two. That is the only way to add just the block. Rerunning the
   skill runs every step again, so also mention that, using `/eli5:eli5` in place of `/eli5`
   if the skill is installed as a plugin:
   - In a git repository: commit or stash this run's guides first (the skill won't run with
