@@ -46,10 +46,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           assets=(dist/eli5-*.zip dist/eli5-*.zip.sha256)
-          # A rerun after a partial publish re-uploads the (identical) assets instead of failing.
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
-            exit 0
+            if [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true ]; then
+              # A draft left by an interrupted run (gh creates a draft, uploads, then
+              # publishes): finish it with this build's identical assets.
+              gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
+              gh release edit "$GITHUB_REF_NAME" --draft=false
+              exit 0
+            fi
+            # Already published: never overwrite it. Succeed only if it holds this build.
+            sum=$(basename dist/eli5-*.zip.sha256)
+            mkdir -p published
+            if gh release download "$GITHUB_REF_NAME" --pattern "$sum" --dir published \
+              && cmp -s "published/$sum" "dist/$sum"; then
+              echo "Release $GITHUB_REF_NAME is already published with this build."
+              exit 0
+            fi
+            echo "::error::Release $GITHUB_REF_NAME already exists with different or missing assets; check it by hand."
+            exit 1
           fi
           flags=()
           case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
