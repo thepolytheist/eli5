@@ -22,8 +22,9 @@ skill's behavior, so we can agree on it before you write it.
 4. Try the skill on a real repository with `claude --plugin-dir .` and lint its output with
    `bash scripts/check.sh --eli5-only <that-repo>`. Mention in your pull request what you
    tried it on and anything that surprised you.
-5. For user-visible changes, bump the version in `.claude-plugin/plugin.json` and
-   `.claude-plugin/marketplace.json` and add a `CHANGELOG.md` entry.
+5. For user-visible changes, add an entry under `## [Unreleased]` in `CHANGELOG.md`.
+   Maintainers set the version with `scripts/bump-version.sh` when releasing (see the
+   README's "Releasing" section).
 
 ## Style
 

@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- Release packages: each GitHub release carries `eli5-<version>.zip` (the skill folder, ready
+  to upload where skills are added as a zip) and a `.sha256` checksum. Built by
+  `scripts/package.sh` and published by the new Release workflow when a `vX.Y.Z` tag is
+  pushed.
+- `scripts/bump-version.sh` sets the version in both manifests and dates the changelog.
+- `SKILL.md` declares `license: 0BSD`.
+- `check.sh` fails if the manifests' version has no `CHANGELOG.md` section.
+
 ## [0.2.1] - 2026-12-04
 
 ### Changed

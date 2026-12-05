@@ -291,6 +291,21 @@ check_upkeep() {
   fi
 }
 
+# check_changelog ROOT: CHANGELOG.md has a "## [<version>]" section for plugin.json's version,
+# so every release has notes (scripts/package.sh uses that section as the release notes).
+check_changelog() {
+  local root=$1 ver cl
+  cl="$root/CHANGELOG.md"
+  ver=$(jq -r 'if (.version | type) == "string" then .version else "" end' \
+    "$root/.claude-plugin/plugin.json" 2>/dev/null || true)
+  [ -n "$ver" ] || return 0 # check_manifests already reported it
+  if [ ! -f "$cl" ]; then
+    fail "$cl" "missing"
+  elif ! awk -v h="## [$ver]" 'index($0, h) == 1 { found = 1 } END { exit !found }' "$cl"; then
+    fail "$cl" "no \"## [$ver]\" section for the plugin.json version"
+  fi
+}
+
 main() {
   local root d
   if [ "${1:-}" = "--eli5-only" ]; then
@@ -307,6 +322,7 @@ main() {
       root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
     fi
     check_manifests "$root"
+    check_changelog "$root"
     check_skills "$root"
     if [ -d "$root/examples" ]; then
       check_eli5_tree "$root/examples"

@@ -39,6 +39,13 @@ mkdir -p ~/.claude/skills
 cp -r eli5/skills/eli5 ~/.claude/skills/eli5
 ```
 
+### As a zip
+
+Each [GitHub release](https://github.com/thepolytheist/eli5/releases) has an
+`eli5-<version>.zip` holding the skill folder (`eli5/SKILL.md` plus its references), with a
+`.sha256` checksum beside it. Upload it wherever skills are added as a zip, or unzip it into
+your agent's skills directory.
+
 ## Usage
 
 Ask your agent in plain words, or invoke the skill directly. Installed as a plugin, the
@@ -84,6 +91,8 @@ skills/eli5/references/     ranking rules, ELI5.md template, style guide
 .claude-plugin/             plugin and marketplace manifests
 examples/tiny-app/          sample project with golden ELI5.md output and upkeep block
 scripts/check.sh            structural checks (needs bash and jq)
+scripts/package.sh          builds dist/eli5-<version>.zip, the release package
+scripts/bump-version.sh     sets the version everywhere and dates the changelog
 ```
 
 Run the checks:
@@ -98,6 +107,22 @@ Lint the ELI5 output of a run on another repository:
 ```bash
 bash scripts/check.sh --eli5-only path/to/other-repo
 ```
+
+### Releasing
+
+1. Add notes under `## [Unreleased]` in `CHANGELOG.md` as changes land.
+2. Run `bash scripts/bump-version.sh X.Y.Z`. It sets the version in both manifests and
+   turns the Unreleased notes into a dated `X.Y.Z` section. Merge that to `main`.
+3. Tag the merge commit and push the tag:
+
+   ```bash
+   git tag vX.Y.Z && git push origin vX.Y.Z
+   ```
+
+The Release workflow checks that the tag is on `main` and matches the manifests, runs
+`check.sh`, builds the zip with `scripts/package.sh`, and publishes a GitHub release with
+the zip, its checksum and the changelog section as notes. Every CI run also uploads the zip
+as a build artifact, so you can inspect it before releasing.
 
 To try local changes in Claude Code, start it with `claude --plugin-dir .` from this folder.
 
