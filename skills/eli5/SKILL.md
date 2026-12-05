@@ -17,6 +17,8 @@ All optional, given in plain words or `key=value` form:
 - **max**: the most ELI5.md files to write or update (default: see the budget in
   [ranking](references/ranking.md)).
 - **refresh**: only update ELI5.md files this skill wrote earlier whose code has since changed.
+- **upkeep**: consent in advance to adding or updating the upkeep block in the repo's agent
+  instructions (step 7), so the skill doesn't stop to ask.
 
 ## Workflow
 
@@ -135,7 +137,8 @@ Guides go stale when later work changes the code, and agents doing that work won
 guides exist unless the repo tells them. Add or update the eli5 upkeep block in the repo's
 agent instructions file, following [upkeep](references/upkeep.md): it says which file gets
 it, how to place it between its `<!-- eli5:begin -->` and `<!-- eli5:end -->` markers
-without touching anything else, and when to ask first. Do this in `refresh` mode too, so
+without touching anything else. **Never write it without the user's consent:** ask first,
+unless they passed `upkeep`. Do this in `refresh` mode too, so
 older repos pick it up.
 
 ### 8. Verify and report
@@ -145,9 +148,9 @@ older repos pick it up.
   file or that lack a link down to a child ELI5.md. If this skill's repository is available,
   `bash scripts/check.sh --eli5-only <repo>` checks links, markers and the upkeep block.
 - Every file starts with the marker and stays under about 120 lines.
-- The agent instructions file has exactly one eli5 upkeep block, unless the user declined it.
+- The agent instructions file has exactly one eli5 upkeep block, if the user agreed to it.
 - Parent and child ELI5s link to each other where both exist.
 
 Finish with a short table: path, action (written / updated / skipped-human / unchanged), and
-one line on why it was chosen. Add a line for the upkeep block (added / updated / declined). Mention any area you thought was complex but left out because
+one line on why it was chosen. Add a line for the upkeep block (added / updated / declined / not asked). Mention any area you thought was complex but left out because
 of the budget.
