@@ -9,6 +9,11 @@ on:
 permissions:
   contents: write
 
+# One run per tag at a time, so two recoveries can't interleave.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -47,7 +52,11 @@ jobs:
         run: |
           assets=(dist/eli5-*.zip dist/eli5-*.zip.sha256)
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            if [ "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = true ]; then
+            draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft) || {
+              echo "::error::Could not read the draft status of release $GITHUB_REF_NAME."
+              exit 1
+            }
+            if [ "$draft" = true ]; then
               # A draft left by an interrupted run (gh creates a draft, uploads, then
               # publishes): finish it with this build's identical assets.
               gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber

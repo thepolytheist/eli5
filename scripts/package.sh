@@ -6,9 +6,10 @@
 #                              This is the layout skill directories and upload forms expect.
 #   eli5-<version>.zip.sha256  its SHA-256 checksum
 #   release-notes.md           the CHANGELOG.md section for <version>
-# <version> comes from .claude-plugin/plugin.json. With --tag, fails unless the tag is
-# v<version>. Everything (version, notes, files) is read from the committed HEAD, never the
-# working tree, so uncommitted edits can't slip in; the zip is byte-for-byte reproducible.
+# <version> comes from .claude-plugin/plugin.json and must match marketplace.json's eli5
+# entry. With --tag, fails unless the tag is v<version>. Everything (version, notes, files)
+# is read from the committed HEAD, never the working tree, so uncommitted edits can't slip
+# in; the zip is byte-for-byte reproducible.
 # Symlinks and submodules under skills/eli5 are refused.
 # Requires: git, jq, zip, unzip, awk, and sha256sum or shasum (bash 3.2+ compatible).
 set -euo pipefail
@@ -45,6 +46,10 @@ fi
 version=$(show .claude-plugin/plugin.json | jq -r '.version // ""')
 grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' <<<"$version" \
   || die "plugin.json version \"$version\" is not semver (X.Y.Z)"
+mversion=$(show .claude-plugin/marketplace.json \
+  | jq -r '[.plugins[]? | select(.name == "eli5")][0].version // ""')
+[ "$mversion" = "$version" ] \
+  || die "marketplace.json eli5 version \"$mversion\" != plugin.json version \"$version\""
 if [ -n "$tag" ] && [ "$tag" != "v$version" ]; then
   die "tag \"$tag\" does not match plugin.json version (expected v$version)"
 fi
