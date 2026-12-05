@@ -7,7 +7,9 @@
 #   eli5-<version>.zip.sha256  its SHA-256 checksum
 #   release-notes.md           the CHANGELOG.md section for <version>
 # <version> comes from .claude-plugin/plugin.json. With --tag, fails unless the tag is
-# v<version>. Only files tracked by git are packaged; the zip is byte-for-byte reproducible.
+# v<version>. Everything (version, notes, files) is read from the committed HEAD, never the
+# working tree, so uncommitted edits can't slip in; the zip is byte-for-byte reproducible.
+# Symlinks and submodules under skills/eli5 are refused.
 # Requires: git, jq, zip, unzip, awk, and sha256sum or shasum (bash 3.2+ compatible).
 set -euo pipefail
 
@@ -34,7 +36,13 @@ while [ $# -gt 0 ]; do
 done
 out=${out:-$root/dist}
 
-version=$(jq -r '.version // ""' "$root/.claude-plugin/plugin.json")
+rev=$(git -C "$root" rev-parse --verify "HEAD^{commit}") || die "no commit to package"
+show() { git -C "$root" show "$rev:$1"; }
+if [ -n "$(git -C "$root" status --porcelain -- skills/eli5 LICENSE CHANGELOG.md .claude-plugin)" ]; then
+  echo "package: note: uncommitted changes are not included; packaging ${rev:0:7}" >&2
+fi
+
+version=$(show .claude-plugin/plugin.json | jq -r '.version // ""')
 grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$' <<<"$version" \
   || die "plugin.json version \"$version\" is not semver (X.Y.Z)"
 if [ -n "$tag" ] && [ "$tag" != "v$version" ]; then
@@ -48,12 +56,17 @@ notes=$(awk -v h="## [$version]" '
   on && /^## \[/ { exit }
   on && NF { started = 1 }
   started { print }
-' "$root/CHANGELOG.md")
+' <<<"$(show CHANGELOG.md)")
 [ -n "$notes" ] || die "CHANGELOG.md has no entry for $version"
 
-files=$(git -C "$root" ls-files skills/eli5)
-[ -n "$files" ] || die "no tracked files under skills/eli5"
-grep -Fxq skills/eli5/SKILL.md <<<"$files" || die "skills/eli5/SKILL.md is not tracked"
+# Entries as "<mode> <type> <object>\t<path>"; only regular files (100644/100755) ship.
+tree=$(git -C "$root" ls-tree -r "$rev" -- skills/eli5)
+[ -n "$tree" ] || die "no committed files under skills/eli5"
+if grep -Ev '^100(644|755) blob ' <<<"$tree" >/dev/null; then
+  die "skills/eli5 has a symlink or submodule; only regular files can be packaged"
+fi
+files=$(cut -f2- <<<"$tree")
+grep -Fxq skills/eli5/SKILL.md <<<"$files" || die "skills/eli5/SKILL.md is not committed"
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
@@ -61,9 +74,9 @@ mkdir -p "$stage/eli5"
 while IFS= read -r f; do
   rel=${f#skills/eli5/}
   mkdir -p "$stage/eli5/$(dirname "$rel")"
-  cp "$root/$f" "$stage/eli5/$rel"
+  show "$f" >"$stage/eli5/$rel"
 done <<<"$files"
-cp "$root/LICENSE" "$stage/eli5/LICENSE"
+show LICENSE >"$stage/eli5/LICENSE"
 
 # Fixed modes and timestamps so the same commit always gives the same zip.
 find "$stage/eli5" -type d -exec chmod 755 {} +
@@ -90,6 +103,6 @@ else
 fi
 printf '%s\n' "$notes" >"$out/release-notes.md"
 
-echo "Built $out/$name ($(wc -l <<<"$listing" | tr -d ' ') files)"
+echo "Built $out/$name from ${rev:0:7} ($(wc -l <<<"$listing" | tr -d ' ') files)"
 echo "  $out/$name.sha256"
 echo "  $out/release-notes.md"

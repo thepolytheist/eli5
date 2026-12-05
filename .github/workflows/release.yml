@@ -30,6 +30,17 @@ jobs:
       - name: Build package
         run: bash scripts/package.sh --tag "$GITHUB_REF_NAME"
 
+      - name: Require the remote tag to still point at the built commit
+        run: |
+          # An annotated tag lists its commit as refs/tags/<tag>^{}; a lightweight one doesn't.
+          refs=$(git ls-remote origin "refs/tags/$GITHUB_REF_NAME" "refs/tags/$GITHUB_REF_NAME^{}")
+          peeled=$(awk '$2 ~ /\^\{\}$/ { print $1 }' <<<"$refs")
+          target=${peeled:-$(awk '{ print $1; exit }' <<<"$refs")}
+          if [ "$target" != "$GITHUB_SHA" ]; then
+            echo "::error::$GITHUB_REF_NAME now points at ${target:-nothing}, not the built commit $GITHUB_SHA."
+            exit 1
+          fi
+
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
