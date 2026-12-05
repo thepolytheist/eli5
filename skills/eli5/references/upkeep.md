@@ -26,8 +26,9 @@ left alone. Mention in the report that they exist and don't carry the block.
   block, then wait for a clear yes.
 - The `upkeep` argument counts as consent given in advance: write the block without asking.
 - If you can't get an answer (a headless or scripted run), don't write it. In the report,
-  say the block was not added, name the file it would go in, and say that running the skill
-  with `upkeep` adds it.
+  say the block was not added and name the file it would go in. Tell them how to add it
+  later: commit or stash this run's guides first (the skill won't run with uncommitted
+  changes), then run `/eli5 refresh upkeep`.
 - If the user says no, skip it and report it as declined. Don't raise it again in the same
   run.
 
