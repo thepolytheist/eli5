@@ -16,6 +16,7 @@ skill's behavior, so we can agree on it before you write it.
 
    ```bash
    bash scripts/check.sh
+   bash scripts/test-check.sh
    npx markdownlint-cli2 "**/*.md"
    ```
 

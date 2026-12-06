@@ -64,13 +64,23 @@ link_targets() {
   { grep -oE '\]\([^)]+\)' "$1" || true; } | link_dest
 }
 
-# eli5_link_targets FILE -> like link_targets, but ignores fenced code blocks
-# (``` or ~~~ fences) and inline code spans.
+# eli5_link_targets FILE -> like link_targets, but ignores fenced code blocks and inline
+# code spans. As in CommonMark, a fence opened with N backticks or tildes closes only on a
+# line of the same character, at least N long, with nothing else but whitespace; so a
+# shorter or different fence inside a block (a nested example) doesn't end it.
 eli5_link_targets() {
   awk '
-    /^[[:space:]]*(```|~~~)/ { infence = !infence; next }
-    infence { next }
-    { gsub(/`[^`]*`/, ""); print }
+    { line = $0; sub(/\r$/, "", line) }
+    fence != "" {
+      t = line; sub(/^[[:space:]]+/, "", t); sub(/[[:space:]]+$/, "", t)
+      if (length(t) >= length(fence) && t ~ ("^" substr(fence, 1, 1) "+$")) fence = ""
+      next
+    }
+    match(line, /^[[:space:]]*(```+|~~~+)/) {
+      fence = substr(line, RSTART, RLENGTH); sub(/^[[:space:]]+/, "", fence)
+      next
+    }
+    { gsub(/`[^`]*`/, "", line); print line }
   ' "$1" | { grep -oE '\]\([^)]+\)' || true; } | link_dest
 }
 
