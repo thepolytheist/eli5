@@ -76,9 +76,13 @@ eli5_link_targets() {
       if (length(t) >= length(fence) && t ~ ("^" substr(fence, 1, 1) "+$")) fence = ""
       next
     }
+    # A backtick fence whose info string holds a backtick is inline code, not a fence.
     match(line, /^[[:space:]]*(```+|~~~+)/) {
-      fence = substr(line, RSTART, RLENGTH); sub(/^[[:space:]]+/, "", fence)
-      next
+      open = substr(line, RSTART, RLENGTH); sub(/^[[:space:]]+/, "", open)
+      if (substr(open, 1, 1) != "`" || !index(substr(line, RSTART + RLENGTH), "`")) {
+        fence = open
+        next
+      }
     }
     { gsub(/`[^`]*`/, "", line); print line }
   ' "$1" | { grep -oE '\]\([^)]+\)' || true; } | link_dest

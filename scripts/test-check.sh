@@ -94,6 +94,20 @@ code
 [x](missing.md)
 EOF
 
+expect "a backtick line with backticks after it is inline code, not a fence" fail <<'EOF'
+# T
+````text ````
+```text ```
+[x](missing.md)
+EOF
+
+expect "a tilde fence's info string may hold backticks" pass <<'EOF'
+# T
+~~~ `info`
+[x](missing.md)
+~~~
+EOF
+
 expect "inline code spans are ignored" pass <<'EOF'
 # T
 Write `[x](missing.md)` to link.
