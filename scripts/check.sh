@@ -64,13 +64,54 @@ link_targets() {
   { grep -oE '\]\([^)]+\)' "$1" || true; } | link_dest
 }
 
-# eli5_link_targets FILE -> like link_targets, but ignores fenced code blocks
-# (``` or ~~~ fences) and inline code spans.
+# eli5_link_targets FILE -> like link_targets, but ignores fenced code blocks and inline
+# code spans. As in CommonMark, a fence opened with N backticks or tildes closes only on a
+# line of the same character, at least N long, with nothing else but whitespace; so a
+# shorter or different fence inside a block (a nested example) doesn't end it.
 eli5_link_targets() {
   awk '
-    /^[[:space:]]*(```|~~~)/ { infence = !infence; next }
-    infence { next }
-    { gsub(/`[^`]*`/, ""); print }
+    # strip_code: drop inline code spans. As in CommonMark, a span opened by a run of N
+    # backticks closes at the next run of exactly N; a run with no match is plain text.
+    # Outside a span a backslash escapes the next character (so \` opens nothing);
+    # inside one, backslashes are literal.
+    function strip_code(s,   out, n, run, rest, found) {
+      out = ""
+      while (match(s, /\\.|`+/)) {
+        out = out substr(s, 1, RSTART - 1)
+        if (substr(s, RSTART, 1) == "\\") {
+          out = out substr(s, RSTART, 2)
+          s = substr(s, RSTART + 2)
+          continue
+        }
+        n = RLENGTH
+        run = substr(s, RSTART, n)
+        s = substr(s, RSTART + n)
+        rest = s
+        found = 0
+        while (match(rest, /`+/)) {
+          if (RLENGTH == n) { found = 1; rest = substr(rest, RSTART + RLENGTH); break }
+          rest = substr(rest, RSTART + RLENGTH)
+        }
+        if (found) s = rest
+        else out = out run
+      }
+      return out s
+    }
+    { line = $0; sub(/\r$/, "", line) }
+    fence != "" {
+      t = line; sub(/^[[:space:]]+/, "", t); sub(/[[:space:]]+$/, "", t)
+      if (length(t) >= length(fence) && t ~ ("^" substr(fence, 1, 1) "+$")) fence = ""
+      next
+    }
+    # A backtick fence whose info string holds a backtick is inline code, not a fence.
+    match(line, /^[[:space:]]*(```+|~~~+)/) {
+      open = substr(line, RSTART, RLENGTH); sub(/^[[:space:]]+/, "", open)
+      if (substr(open, 1, 1) != "`" || !index(substr(line, RSTART + RLENGTH), "`")) {
+        fence = open
+        next
+      }
+    }
+    { print strip_code(line) }
   ' "$1" | { grep -oE '\]\([^)]+\)' || true; } | link_dest
 }
 

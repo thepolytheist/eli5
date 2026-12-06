@@ -91,6 +91,7 @@ skills/eli5/references/     ranking rules, ELI5.md template, style guide
 .claude-plugin/             plugin and marketplace manifests
 examples/tiny-app/          sample project with golden ELI5.md output and upkeep block
 scripts/check.sh            structural checks (needs bash and jq)
+scripts/test-check.sh       regression tests for check.sh
 scripts/package.sh          builds dist/eli5-<version>.zip, the release package
 scripts/bump-version.sh     sets the version everywhere and dates the changelog
 ```
@@ -99,6 +100,7 @@ Run the checks:
 
 ```bash
 bash scripts/check.sh
+bash scripts/test-check.sh
 npx markdownlint-cli2 "**/*.md"
 ```
 

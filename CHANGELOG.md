@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `check.sh` no longer link-checks text inside a code block that contains a shorter or
+  different fence (a nested Markdown example). As in CommonMark, a fence now closes only on
+  the same character, at least as long, with no info string. ([#6](https://github.com/thepolytheist/eli5/issues/6))
+
+### Added
+
+- `scripts/test-check.sh`: regression tests for `check.sh`, run in CI.
+
 ## [0.3.0] - 2026-12-04
 
 ### Added
