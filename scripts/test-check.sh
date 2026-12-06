@@ -108,6 +108,21 @@ expect "a tilde fence's info string may hold backticks" pass <<'EOF'
 ~~~
 EOF
 
+expect "a multi-backtick span holding single backticks hides its link" pass <<'EOF'
+# T
+````text `code` [x](missing.md) ````
+EOF
+
+expect "a double-backtick span holding a single backtick hides its link" pass <<'EOF'
+# T
+See `` a ` [x](missing.md) `` here.
+EOF
+
+expect "an unmatched backtick run is plain text, so the link is checked" fail <<'EOF'
+# T
+A lone `` run then [x](missing.md) and ` one.
+EOF
+
 expect "inline code spans are ignored" pass <<'EOF'
 # T
 Write `[x](missing.md)` to link.

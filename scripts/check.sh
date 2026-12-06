@@ -70,6 +70,26 @@ link_targets() {
 # shorter or different fence inside a block (a nested example) doesn't end it.
 eli5_link_targets() {
   awk '
+    # strip_code: drop inline code spans. As in CommonMark, a span opened by a run of N
+    # backticks closes at the next run of exactly N; a run with no match is plain text.
+    function strip_code(s,   out, n, run, rest, found) {
+      out = ""
+      while (match(s, /`+/)) {
+        out = out substr(s, 1, RSTART - 1)
+        n = RLENGTH
+        run = substr(s, RSTART, n)
+        s = substr(s, RSTART + n)
+        rest = s
+        found = 0
+        while (match(rest, /`+/)) {
+          if (RLENGTH == n) { found = 1; rest = substr(rest, RSTART + RLENGTH); break }
+          rest = substr(rest, RSTART + RLENGTH)
+        }
+        if (found) s = rest
+        else out = out run
+      }
+      return out s
+    }
     { line = $0; sub(/\r$/, "", line) }
     fence != "" {
       t = line; sub(/^[[:space:]]+/, "", t); sub(/[[:space:]]+$/, "", t)
@@ -84,7 +104,7 @@ eli5_link_targets() {
         next
       }
     }
-    { gsub(/`[^`]*`/, "", line); print line }
+    { print strip_code(line) }
   ' "$1" | { grep -oE '\]\([^)]+\)' || true; } | link_dest
 }
 
