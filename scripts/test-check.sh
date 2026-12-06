@@ -123,6 +123,16 @@ expect "an unmatched backtick run is plain text, so the link is checked" fail <<
 A lone `` run then [x](missing.md) and ` one.
 EOF
 
+expect "an escaped backtick doesn't open a span, so the link is checked" fail <<'EOF'
+# T
+Write \`` then [x](missing.md); `` is unmatched.
+EOF
+
+expect "a backslash inside a span is literal and the span still closes" pass <<'EOF'
+# T
+Use `C:\` then `[x](missing.md)` as text.
+EOF
+
 expect "inline code spans are ignored" pass <<'EOF'
 # T
 Write `[x](missing.md)` to link.

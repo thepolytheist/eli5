@@ -72,10 +72,17 @@ eli5_link_targets() {
   awk '
     # strip_code: drop inline code spans. As in CommonMark, a span opened by a run of N
     # backticks closes at the next run of exactly N; a run with no match is plain text.
+    # Outside a span a backslash escapes the next character (so \` opens nothing);
+    # inside one, backslashes are literal.
     function strip_code(s,   out, n, run, rest, found) {
       out = ""
-      while (match(s, /`+/)) {
+      while (match(s, /\\.|`+/)) {
         out = out substr(s, 1, RSTART - 1)
+        if (substr(s, RSTART, 1) == "\\") {
+          out = out substr(s, RSTART, 2)
+          s = substr(s, RSTART + 2)
+          continue
+        }
         n = RLENGTH
         run = substr(s, RSTART, n)
         s = substr(s, RSTART + n)
